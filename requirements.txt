@@ -1,0 +1,20 @@
+# NOTE: install PyTorch FIRST with the CUDA wheel (see README), then this file.
+transformers>=4.44
+sentencepiece>=0.2
+protobuf>=4.25
+open_clip_torch>=2.26
+faiss-cpu>=1.8
+ultralytics>=8.3          # YOLO + ByteTrack
+opencv-python>=4.10
+av>=12.0                  # fast video decoding (works on Windows)
+scenedetect>=0.6.4
+numpy>=1.26
+pandas>=2.2
+pillow>=10.4
+pyyaml>=6.0
+tqdm>=4.66
+fastapi>=0.112
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.8
+psutil>=6.0

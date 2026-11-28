@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8.3
+ruff>=0.6
+jupyterlab>=4.2
+matplotlib>=3.9
+wandb>=0.17               # optional experiment tracking

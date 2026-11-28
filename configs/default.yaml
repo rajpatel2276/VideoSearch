@@ -1,0 +1,31 @@
+paths:
+  raw_videos: data/raw
+  frames: data/interim/frames
+  embeddings: artifacts/embeddings
+  indexes: artifacts/indexes
+  tracks: artifacts/tracks
+
+device:
+  use_cuda: true
+  fp16: true               # essential for 4 GB VRAM
+  batch_size: 16
+
+sampling:
+  strategy: uniform        # uniform | adaptive (added in weeks 3-4)
+  fps: 1.0
+
+embedding:
+  model: google/siglip-base-patch16-224
+  normalize: true
+
+index:
+  type: flat_ip            # exact inner-product; fine up to ~1M vectors
+
+detector:
+  weights: yolov8n.pt      # nano variant fits comfortably
+  tracker: bytetrack.yaml
+  conf: 0.35
+
+retrieval:
+  top_k: 20
+  rerank: false            # enabled in weeks 5-6

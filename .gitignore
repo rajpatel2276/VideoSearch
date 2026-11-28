@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data and artifacts (large, regenerable)
+data/raw/*
+data/interim/*
+data/processed/*
+data/benchmarks/*
+artifacts/embeddings/*
+artifacts/indexes/*
+artifacts/tracks/*
+artifacts/cache/*
+experiments/logs/*
+!**/.gitkeep
+
+# Models
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Misc
+.env
+.DS_Store
+wandb/
