@@ -1,0 +1,125 @@
+# vidsearch: Project Progress Log
+
+*Last updated: 28 Nov 2026 · Status: Stage 1 of 8 complete*
+
+## 1. What we are building
+
+**vidsearch** is a natural-language search engine for video. You type a sentence such as
+"a crowd crossing a street at dusk" and the system returns the exact video file and time
+range where that happens, without anyone tagging the footage by hand.
+
+It is designed to run **entirely on a laptop** (RTX 3050 with 4 GB VRAM, 16 GB RAM), which
+is the main engineering constraint and the main selling point: no cloud GPUs, no footage
+leaving the machine.
+
+### Why this is more than a CLIP demo
+Most "CLIP over video" projects embed frames and stop. This project is aimed at three
+harder problems:
+
+1. **Entity-aware search**: track people and vehicles across frames so queries can be about
+   *who did what*, not just whole-frame similarity.
+2. **Temporal grounding**: return a start/end segment, not a single frame, and evaluate it
+   with IoU against ground truth.
+3. **Efficiency**: adaptive frame sampling so hours of footage index in minutes on a
+   4 GB GPU, with a measured accuracy-vs-speed tradeoff.
+
+## 2. Architecture
+
+```
+video -> [sampling] -> frames + timestamps -> [embedding] -> vectors
+      -> [indexing: FAISS] -> searchable store
+query text -> [embedding] -> vector -> [retrieval] -> frame hits -> [merge] -> time segments
+```
+
+| Stage | Package | Role |
+|---|---|---|
+| Sampling | `src/vidsearch/sampling/` | Decode video, keep a subset of frames with timestamps |
+| Embedding | `src/vidsearch/embedding/` | SigLIP maps images and text into one shared vector space |
+| Indexing | `src/vidsearch/indexing/` | FAISS inner-product index + (video, timestamp) metadata |
+| Retrieval | `src/vidsearch/retrieval/` | Text query -> nearest frames -> merged segments |
+| Tracking | `src/vidsearch/tracking/` | (planned) YOLO + ByteTrack entity tracks |
+| Grounding | `src/vidsearch/grounding/` | (planned) segment boundaries, IoU evaluation |
+| API | `src/vidsearch/api/` | (planned) FastAPI service + web UI |
+
+## 3. Environment
+
+- Ubuntu 24.04 on WSL2, Python 3.12, PyTorch 2.15 (CUDA 13.2 build)
+- GPU: RTX 3050 Laptop, 4 GB VRAM (about 3.5 GB usable)
+- Key libraries: transformers, FAISS (CPU), OpenCV, Ultralytics, FastAPI
+
+### Setup issue worth documenting
+`torch.cuda.is_available()` segfaulted at first. Cause: two Linux NVIDIA driver stacks
+(550 and 590) had been installed *inside* WSL, and their stale `libcuda.so.1` shadowed the
+real one that WSL provides from the Windows driver. Diagnosis: a `ctypes` call to
+`/usr/lib/wsl/lib/libcuda.so.1` returned `cuInit -> 0` (GPU path fine), while `ldconfig -p`
+showed a second `libcuda.so.1` in `/lib/x86_64-linux-gnu/`. Fix: purge the Linux
+`nvidia-*` and `libnvidia-*` packages (keeping the CUDA toolkit) and refresh the loader
+cache. Rule: inside WSL, never install a Linux NVIDIA driver.
+
+## 4. Stage 1: Sampling + Embedding (complete)
+
+### 4.1 Uniform frame sampler: `sampling/uniform.py`
+- `sample_uniform(path, fps, max_side)` is a **generator**, so a long video is never fully
+  loaded into RAM.
+- Skipped frames use `cap.grab()` (decode only); only kept frames use `cap.retrieve()`.
+- Frames are **resized before colour conversion** (`INTER_AREA`, long side 512 px). The
+  test clip is 4K portrait (about 25 MB per frame), and SigLIP only needs 224x224.
+- Timestamps are `frame_index / native_fps`; they become the jump-to-moment values.
+- Verified: 5.3 s clip at 59.94 fps -> 6 frames at t = 0, 1, 2, 3, 4, 5 s.
+
+### 4.2 SigLIP embedder: `embedding/siglip.py`
+- Model: `google/siglip-base-patch16-224`, loaded in **fp16** (halves weight memory).
+- Image and text vectors are **L2-normalised**, so dot product = cosine similarity, which
+  is exactly what the FAISS inner-product index needs.
+- Handles SigLIP's requirements: lowercase text, padded to 64 tokens.
+- Tolerates different `transformers` return types (tensor vs model-output object).
+- Results are moved to CPU/numpy immediately so VRAM does not grow.
+
+### 4.3 Verification on real footage
+Test clip: a crowded pedestrian crossing at dusk (people, zebra crossing, elevated
+railway, a red suitcase).
+
+| Score | Prompt | Expected |
+|---|---|---|
+| 0.117 | a crowd of people crossing a street | high |
+| 0.116 | a busy pedestrian crossing in a city at dusk | high |
+| 0.102 | people walking across a zebra crossing | high |
+| -0.023 | a red suitcase | high (**missed**) |
+| -0.027 | an empty room | low |
+| -0.034 | a plate of food on a table | low |
+| -0.039 | a snowy mountain | low |
+| -0.050 | a dog running on a beach | low |
+
+- Embedding 6 frames took 1.3 to 1.8 s; **peak VRAM 0.45 GB**.
+- Scene-level prompts are cleanly separated from unrelated ones (about 0.10 vs about -0.03).
+- SigLIP is trained with a sigmoid loss, so raw cosines sit near zero; only the
+  *ranking* of prompts is meaningful.
+
+### 4.4 Known limitation (measured, not assumed)
+"A red suitcase" scored with the negatives. A single global embedding captures the scene
+but loses small objects. This is the motivation for the entity-aware stage: embed
+detector crops of people and objects and search over those.
+
+## 5. Written but not yet verified on this machine
+Present in the repo, tested only on synthetic data, so **not** counted as complete:
+- `indexing/store.py`: FAISS index with save/load and metadata
+- `retrieval/merge.py`: merge neighbouring frame hits into time segments
+- `scripts/index_videos.py`: batch indexing with per-video embedding cache and timing stats
+- `scripts/search.py`: text query CLI
+
+## 6. Roadmap
+
+| # | Stage | Status |
+|---|---|---|
+| 1 | Environment, sampler, embedder | Done |
+| 2 | FAISS index + search on real footage | Next |
+| 3 | Benchmark (MSR-VTT subset), Recall@1/5/10 baseline | Planned |
+| 4 | Adaptive frame sampling + ablation vs uniform | Planned |
+| 5 | Tracking + entity crops + re-ranking | Planned |
+| 6 | Temporal grounding, IoU evaluation | Planned |
+| 7 | FastAPI + web UI + Docker + latency report | Planned |
+| 8 | Error analysis, write-up, demo video | Planned |
+
+## 7. Numbers to report in the final write-up
+Baseline Recall@K (stage 3), indexing speed as a realtime factor, peak VRAM, query
+latency, and sampling speedup vs recall lost (stage 4).
