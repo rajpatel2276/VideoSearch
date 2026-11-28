@@ -93,7 +93,8 @@ def main():
     }
     res = ROOT / "experiments" / "results"
     res.mkdir(parents=True, exist_ok=True)
-    (res / f"index_stats_{args.name}.json").write_text(json.dumps(stats, indent=2))
+    if new_frames:  # a fully cached run has no timing data, so don't overwrite the stats file
+        (res / f"index_stats_{args.name}.json").write_text(json.dumps(stats, indent=2))
     print(json.dumps(stats, indent=2))
 
 

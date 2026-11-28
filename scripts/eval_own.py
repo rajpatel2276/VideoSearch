@@ -9,7 +9,7 @@ from vidsearch.utils.device import get_device
 cfg = load_config()
 emb = SigLIPEmbedder(cfg["embedding"]["model"], get_device(cfg["device"]["use_cuda"]),
                      cfg["device"]["fp16"])
-index = FrameIndex.load(ROOT / "artifacts" / "indexes" / "test")
+index = FrameIndex.load(ROOT / "artifacts" / "indexes" / "baseline")
 queries = json.loads((ROOT / "configs" / "own_queries.json").read_text())
 
 

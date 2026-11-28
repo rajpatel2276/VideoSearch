@@ -1,6 +1,6 @@
 # vidsearch: Project Progress Log
 
-*Last updated: 28 Nov 2026 · Status: Stage 1 of 8 complete*
+*Last updated: 28 Nov 2026 · Status: Stages 1-2 of 8 complete*
 
 ## 1. What we are building
 
@@ -100,19 +100,40 @@ railway, a red suitcase).
 but loses small objects. This is the motivation for the entity-aware stage: embed
 detector crops of people and objects and search over those.
 
-## 5. Written but not yet verified on this machine
-Present in the repo, tested only on synthetic data, so **not** counted as complete:
-- `indexing/store.py`: FAISS index with save/load and metadata
-- `retrieval/merge.py`: merge neighbouring frame hits into time segments
-- `scripts/index_videos.py`: batch indexing with per-video embedding cache and timing stats
-- `scripts/search.py`: text query CLI
+## 5. Stage 2: Index, merge, and real pipeline (complete)
+
+All four pieces were verified on real footage (8 clips, 131 frames at 1 fps):
+
+- `indexing/store.py`: FAISS exact inner-product index; save/load round-trip confirmed.
+- `retrieval/merge.py`: collapses neighbouring frame hits into segments
+  (waterfall query -> one result, `5.mp4 [0:00-0:20]`, instead of 21 frames).
+- `scripts/index_videos.py`: per-video embedding cache. First run 21.4 s for 127 s of video
+  (**realtime factor about 6x**, peak VRAM 0.48 GB); a fully cached re-run takes under 1 s.
+- `scripts/search.py`: text query CLI that prints merged segments with timestamps.
+
+### Own-footage baseline v1 (`scripts/eval_own.py`, 11 positive + 2 negative queries)
+
+| Metric | Value |
+|---|---|
+| Recall@1 | 0.64 |
+| Recall@3 | 0.91 |
+| MRR | 0.80 |
+
+- Correct clips scored >= 0.08 on every top-1 hit; negative queries scored < 0.03.
+- Misses: red suitcase (rank 4), pregnant woman (rank 2), parked scooters (rank 2),
+  moving scooter (rank 2). Three of four are small/fine-grained content, which supports the
+  need for the entity-aware stage; the scooter confusion is a plausible look-alike.
+- Caveat: tiny set, queries written after seeing the clips, so this is a sanity check, not
+  a benchmark. The query set is frozen as v1 and must not be tuned.
+- Note: an earlier run included a 9th clip (`3.mp4`) that has since been removed; numbers
+  above are for the current 8 clips.
 
 ## 6. Roadmap
 
 | # | Stage | Status |
 |---|---|---|
 | 1 | Environment, sampler, embedder | Done |
-| 2 | FAISS index + search on real footage | Next |
+| 2 | FAISS index + search on real footage | Done |
 | 3 | Benchmark (MSR-VTT subset), Recall@1/5/10 baseline | Planned |
 | 4 | Adaptive frame sampling + ablation vs uniform | Planned |
 | 5 | Tracking + entity crops + re-ranking | Planned |
