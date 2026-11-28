@@ -41,4 +41,3 @@ python scripts/check_env.py
 - [ ] W7 Temporal grounding (segments, IoU)
 - [ ] W8 FastAPI + UI + Docker + latency report
 - [ ] W9-10 Error analysis, write-up, demo video
-# VideoSearch

@@ -29,3 +29,5 @@ experiments/logs/*
 .env
 .DS_Store
 wandb/
+
+*:Zone.Identifier
