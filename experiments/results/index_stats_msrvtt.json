@@ -1,0 +1,10 @@
+{
+  "fps": 1.0,
+  "n_videos": 1000,
+  "n_frames_indexed": 16048,
+  "newly_embedded_frames": 16048,
+  "newly_embedded_video_seconds": 15714.7,
+  "embedding_wall_seconds": 201.9,
+  "realtime_factor": 77.82,
+  "peak_vram_gb": 0.48
+}
