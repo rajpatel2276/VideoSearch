@@ -1,0 +1,15 @@
+[
+  {"query": "a crowd of people crossing a street", "expected": ["test.mp4", "1.mp4"]},
+  {"query": "many people walking seen from above", "expected": ["1.mp4"]},
+  {"query": "scooters and motorbikes parked on the side of the road", "expected": ["1.mp4"]},
+  {"query": "people riding segway", "expected": ["2.mp4"]},
+  {"query": "a pregnant woman with her partner", "expected": ["2.mp4"]},
+  {"query": "a cup of milk with cookies", "expected": ["4.mp4"]},
+  {"query": "a waterfall in a forest", "expected": ["5.mp4"]},
+  {"query": "a sunflower", "expected": ["6.mp4"]},
+  {"query": "two motorbikes doing stunts and flips", "expected": ["7.mp4"]},
+  {"query": "a scooter moving on a street", "expected": ["8.mp4"]},
+  {"query": "a person carrying a red suitcase", "expected": ["test.mp4"]},
+  {"query": "a dog", "expected": []},
+  {"query": "a snowy mountain", "expected": []}
+]
