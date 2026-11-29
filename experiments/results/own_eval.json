@@ -1,6 +1,6 @@
 {
+  "mode": "frames",
   "n_videos": 8,
-  "n_frames": 131,
   "n_queries": 11,
   "recall@1": 0.6363636363636364,
   "recall@3": 0.9090909090909091,

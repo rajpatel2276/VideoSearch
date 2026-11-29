@@ -1,0 +1,30 @@
+{
+  "n_videos": 8,
+  "n_crops": 238,
+  "crops_per_class": {
+    "person": 75,
+    "motorcycle": 31,
+    "chair": 20,
+    "car": 20,
+    "potted plant": 18,
+    "bicycle": 17,
+    "traffic light": 16,
+    "suitcase": 5,
+    "handbag": 4,
+    "bench": 4,
+    "backpack": 4,
+    "bed": 4,
+    "train": 4,
+    "clock": 3,
+    "bottle": 2,
+    "vase": 2,
+    "pizza": 2,
+    "cup": 2,
+    "spoon": 2,
+    "fire hydrant": 2,
+    "dining table": 1
+  },
+  "videos_processed_this_run": 8,
+  "wall_seconds_this_run": 28.6,
+  "peak_vram_gb": 0.66
+}

@@ -166,7 +166,33 @@ Standard 1k-A test split: 1,000 videos, one caption each. Frozen SigLIP-base (fp
 - top-2 and top-3 are within noise of each other.
 - Caveat: the pooling method was chosen by looking at test-split results (4 options only).
 
+## 5c. Stage 4: Entity index (tracking + crops) (complete on own footage)
 
+Pipeline: YOLOv8n at 1280 px + ByteTrack at 5 fps -> up to 2 best crops per track, at most 20
+per class per video -> SigLIP embeddings -> second FAISS index with (video, time, track, class).
+
+- Red-suitcase finding: at 640 px the detector saw the suitcase in 2 of 27 frames; at 1280 px
+  in 18 of 27 (7% -> 67%). Lowering the confidence threshold (0.35 -> 0.15) added only junk
+  detections and did not help the suitcase.
+- Cost on 8 clips (127 s of mostly 4K footage): 238 crops in 28.6 s (about 4.4x realtime),
+  peak VRAM 0.66 GB with YOLO and SigLIP loaded together.
+
+Own-footage retrieval (11 positive queries, 8 videos; frozen v1 query set):
+
+| Mode | R@1 | R@3 | MRR |
+|---|---|---|---|
+| frames only | 0.64 | 0.91 | 0.80 |
+| crops only | 0.73 | 0.91 | 0.82 |
+| fused (max of best frame, best crop) | 0.91 | 1.00 | 0.95 |
+
+- Gains: parked scooters, moving scooter, red suitcase. No query regressed.
+- Crops alone miss scene-level content (waterfall clip has no detectable objects), so the
+  frame index is kept and the two are fused.
+- Open issues: "pregnant woman" still rank 2; highest negative-query score rose from 0.022
+  to 0.048, which narrows any fixed "no match" threshold.
+- Caveats: tiny set; the entity stage was designed after seeing the suitcase failure, so
+  gains target known weak spots. Needs confirmation on MSR-VTT.
+  
 ## 6. Roadmap
 
 | # | Stage | Status |
