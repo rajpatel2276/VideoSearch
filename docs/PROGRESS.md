@@ -150,6 +150,23 @@ Standard 1k-A test split: 1,000 videos, one caption each. Frozen SigLIP-base (fp
 - 317 of 1,000 queries had the correct video outside the top 10; saved to
   `experiments/results/msrvtt_failures.json` for error analysis.
 
+
+
+### Pooling ablation (no re-indexing; same index, different frame-to-video scoring)
+
+| Pooling | R@1 | R@5 | R@10 | Median rank | MRR |
+|---|---|---|---|---|---|
+| max (baseline) | 34.5 | 58.7 | 68.3 | 3 | 0.462 |
+| mean | 33.6 | 55.9 | 67.6 | 4 | 0.445 |
+| top-2 mean | 37.0 | 60.4 | 69.9 | 3 | 0.481 |
+| top-3 mean | **37.5** | **60.9** | 69.5 | 3 | **0.485** |
+
+- Averaging all frames dilutes the informative ones; a single best frame is noisy; averaging
+  the best 2-3 frames is the best of the four, about +3 points R@1 over the baseline.
+- top-2 and top-3 are within noise of each other.
+- Caveat: the pooling method was chosen by looking at test-split results (4 options only).
+
+
 ## 6. Roadmap
 
 | # | Stage | Status |
