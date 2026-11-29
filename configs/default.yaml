@@ -25,6 +25,8 @@ detector:
   weights: yolov8n.pt      # nano variant fits comfortably
   tracker: bytetrack.yaml
   conf: 0.35
+  fps: 5.0                 # tracking rate; higher than the 1 fps used for embeddings
+  imgsz: 1280
 
 retrieval:
   top_k: 20
