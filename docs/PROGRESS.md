@@ -128,13 +128,35 @@ All four pieces were verified on real footage (8 clips, 131 frames at 1 fps):
 - Note: an earlier run included a 9th clip (`3.mp4`) that has since been removed; numbers
   above are for the current 8 clips.
 
+## 5b. Stage 3: MSR-VTT 1k-A zero-shot baseline (complete)
+
+Standard 1k-A test split: 1,000 videos, one caption each. Frozen SigLIP-base (fp16),
+1 fps uniform sampling, video score = max similarity over its frames.
+
+| Metric | Value |
+|---|---|
+| Recall@1 | 34.5% |
+| Recall@5 | 58.7% |
+| Recall@10 | 68.3% |
+| Median rank | 3 |
+| MRR | 0.462 |
+
+- Chance level is R@1 = 0.1%.
+- Indexing: 16,048 frames from 1,000 videos (4.4 h of footage) in 202 s = **78x realtime**
+  on low-res MSR-VTT clips, peak VRAM 0.48 GB. For comparison, 4K phone footage ran at
+  about 6x, which was likely limited by decoding, not the model (untested hypothesis).
+- Caption embedding: 1,000 captions in 1.8 s.
+- Not identical to published setups (usually ~12 frames, mean-pooling); comparable in spirit.
+- 317 of 1,000 queries had the correct video outside the top 10; saved to
+  `experiments/results/msrvtt_failures.json` for error analysis.
+
 ## 6. Roadmap
 
 | # | Stage | Status |
 |---|---|---|
 | 1 | Environment, sampler, embedder | Done |
 | 2 | FAISS index + search on real footage | Done |
-| 3 | Benchmark (MSR-VTT subset), Recall@1/5/10 baseline | Planned |
+| 3 | Benchmark (MSR-VTT subset), Recall@1/5/10 baseline | Done |
 | 4 | Adaptive frame sampling + ablation vs uniform | Planned |
 | 5 | Tracking + entity crops + re-ranking | Planned |
 | 6 | Temporal grounding, IoU evaluation | Planned |
