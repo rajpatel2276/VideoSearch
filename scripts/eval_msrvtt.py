@@ -46,10 +46,25 @@ def video_scores(Q: np.ndarray, F: np.ndarray, frame_video: list[str], pool: str
     raise ValueError(f"unknown pool: {pool}")
 
 
+def entity_scores(Q: np.ndarray, E: np.ndarray, crop_video: list[str], names: list[str]) -> np.ndarray:
+    """Best crop score per (query, video); videos that have no crops get -1."""
+    col = {n: i for i, n in enumerate(names)}
+    sims = Q @ E.T  # [n_queries, n_crops]
+    out = np.full((Q.shape[0], len(names)), -1.0, dtype=sims.dtype)
+    by_video: dict[str, list[int]] = {}
+    for j, v in enumerate(crop_video):
+        if v in col:
+            by_video.setdefault(v, []).append(j)
+    for v, js in by_video.items():
+        out[:, col[v]] = sims[:, js].max(axis=1)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="msrvtt", help="index name")
     ap.add_argument("--pool", default="max", help="max | mean | topK (e.g. top3)")
+    ap.add_argument("--entities", default=None, help="entity index to fuse in, e.g. msrvtt_entities")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -66,6 +81,10 @@ def main():
     print(f"embedded {len(caps)} captions in {time.perf_counter() - t0:.1f}s")
 
     scores, names = video_scores(Q, F, frame_video, args.pool)
+    if args.entities:  # fuse: a video scores the better of its pooled frame score and its best crop
+        E_index = FrameIndex.load(ROOT / cfg["paths"]["indexes"] / args.entities)
+        E = E_index.index.reconstruct_n(0, len(E_index))
+        scores = np.maximum(scores, entity_scores(Q, E, [m["video"] for m in E_index.meta], names))
     col = {n: i for i, n in enumerate(names)}
     keep = [i for i, q in enumerate(queries) if q["video"] in col]
     if len(keep) < len(queries):
@@ -77,7 +96,8 @@ def main():
     ranks = (1 + (S > gt_score[:, None]).sum(axis=1)).tolist()  # rank of the correct video
 
     res = {
-        "index": args.name, "pool": args.pool, "n_videos": len(names), "n_frames": len(index),
+        "index": args.name, "pool": args.pool, "entities": args.entities,
+        "n_videos": len(names), "n_frames": len(index),
         "n_queries": len(keep),
         "recall@1": recall_at_k(ranks, 1), "recall@5": recall_at_k(ranks, 5),
         "recall@10": recall_at_k(ranks, 10),
@@ -99,7 +119,7 @@ def main():
 
     out = ROOT / "experiments" / "results"
     out.mkdir(parents=True, exist_ok=True)
-    suffix = "" if args.pool == "max" else f"_{args.pool}"
+    suffix = ("" if args.pool == "max" else f"_{args.pool}") + ("_fused" if args.entities else "")
     (out / f"{args.name}{suffix}_eval.json").write_text(json.dumps(res, indent=2))
     (out / f"{args.name}{suffix}_failures.json").write_text(json.dumps(failures, indent=1))
     print(f"\nsaved results -> {out}")

@@ -29,10 +29,12 @@ def main():
     ap.add_argument("--name", default="entities", help="index name")
     ap.add_argument("--per-track", type=int, default=2, help="crops kept per track")
     ap.add_argument("--max-per-class", type=int, default=20, help="crops per class per video")
+    ap.add_argument("--imgsz", type=int, default=None, help="detector input size (default: config)")
     args = ap.parse_args()
 
     cfg = load_config()
     det, bs = cfg["detector"], cfg["device"]["batch_size"]
+    imgsz = args.imgsz or det["imgsz"]
     vid_dir = Path(args.videos) if args.videos else ROOT / cfg["paths"]["raw_videos"]
     emb_dir = ROOT / cfg["paths"]["embeddings"]
     emb_dir.mkdir(parents=True, exist_ok=True)
@@ -48,7 +50,7 @@ def main():
     class_counts = Counter()
 
     for v in tqdm(videos, desc="videos"):
-        key = f"{v.stem}_ent_s{det['imgsz']}_c{det['conf']}_p{args.per_track}_m{args.max_per_class}"
+        key = f"{v.stem}_ent_s{imgsz}_c{det['conf']}_p{args.per_track}_m{args.max_per_class}"
         cache = emb_dir / f"{key}.npz"
         if cache.exists():
             d = np.load(cache)
@@ -61,7 +63,7 @@ def main():
                 embedder = SigLIPEmbedder(cfg["embedding"]["model"], device, cfg["device"]["fp16"])
             t0 = time.perf_counter()
             tracks = track_video(v, yolo, fps=det["fps"], conf=det["conf"],
-                                 imgsz=det["imgsz"], tracker=det["tracker"])
+                                 imgsz=imgsz, tracker=det["tracker"])
             refs = cap_per_class(select_crops(tracks, per_track=args.per_track), args.max_per_class)
             crops = extract_crops(v, refs)
             pairs = [(r, c) for r, c in zip(refs, crops) if c is not None]
