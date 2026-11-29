@@ -1,0 +1,12 @@
+{
+  "index": "msrvtt",
+  "pool": "mean",
+  "n_videos": 1000,
+  "n_frames": 16048,
+  "n_queries": 1000,
+  "recall@1": 0.336,
+  "recall@5": 0.559,
+  "recall@10": 0.676,
+  "median_rank": 4.0,
+  "mrr": 0.4445925598823836
+}

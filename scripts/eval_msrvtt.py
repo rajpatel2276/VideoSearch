@@ -16,10 +16,12 @@ from vidsearch.utils.config import ROOT, load_config
 from vidsearch.utils.device import get_device
 
 
-def video_scores(Q: np.ndarray, F: np.ndarray, frame_video: list[str]):
-    """Score every (query, video) pair as the max similarity over that video's frames.
+def video_scores(Q: np.ndarray, F: np.ndarray, frame_video: list[str], pool: str = "max"):
+    """Score every (query, video) pair by pooling similarity over that video's frames.
 
-    Q: [n_queries, d] text vectors, F: [n_frames, d] frame vectors.
+    pool: "max"  = best single frame
+          "mean" = average over all frames
+          "topK" = average of the K best frames (e.g. "top3")
     Frames of one video must be contiguous (index_videos.py adds them that way).
     Returns (scores [n_queries, n_videos], video_names).
     """
@@ -29,13 +31,25 @@ def video_scores(Q: np.ndarray, F: np.ndarray, frame_video: list[str]):
             names.append(v)
             starts.append(i)
     assert len(set(names)) == len(names), "frames of a video are not contiguous"
+    bounds = starts + [len(frame_video)]
     sims = Q @ F.T  # [n_queries, n_frames]
-    return np.maximum.reduceat(sims, starts, axis=1), names
+
+    if pool == "max":
+        return np.maximum.reduceat(sims, starts, axis=1), names
+    if pool == "mean":
+        return np.add.reduceat(sims, starts, axis=1) / np.diff(bounds), names
+    if pool.startswith("top"):
+        k = int(pool[3:])
+        cols = [np.sort(sims[:, s:e], axis=1)[:, -k:].mean(axis=1)
+                for s, e in zip(bounds[:-1], bounds[1:])]
+        return np.stack(cols, axis=1), names
+    raise ValueError(f"unknown pool: {pool}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="msrvtt", help="index name")
+    ap.add_argument("--pool", default="max", help="max | mean | topK (e.g. top3)")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -51,7 +65,7 @@ def main():
     Q = np.concatenate([emb.embed_text(caps[i:i + 64]) for i in range(0, len(caps), 64)])
     print(f"embedded {len(caps)} captions in {time.perf_counter() - t0:.1f}s")
 
-    scores, names = video_scores(Q, F, frame_video)
+    scores, names = video_scores(Q, F, frame_video, args.pool)
     col = {n: i for i, n in enumerate(names)}
     keep = [i for i, q in enumerate(queries) if q["video"] in col]
     if len(keep) < len(queries):
@@ -63,7 +77,7 @@ def main():
     ranks = (1 + (S > gt_score[:, None]).sum(axis=1)).tolist()  # rank of the correct video
 
     res = {
-        "index": args.name, "n_videos": len(names), "n_frames": len(index),
+        "index": args.name, "pool": args.pool, "n_videos": len(names), "n_frames": len(index),
         "n_queries": len(keep),
         "recall@1": recall_at_k(ranks, 1), "recall@5": recall_at_k(ranks, 5),
         "recall@10": recall_at_k(ranks, 10),
@@ -85,8 +99,9 @@ def main():
 
     out = ROOT / "experiments" / "results"
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{args.name}_eval.json").write_text(json.dumps(res, indent=2))
-    (out / f"{args.name}_failures.json").write_text(json.dumps(failures, indent=1))
+    suffix = "" if args.pool == "max" else f"_{args.pool}"
+    (out / f"{args.name}{suffix}_eval.json").write_text(json.dumps(res, indent=2))
+    (out / f"{args.name}{suffix}_failures.json").write_text(json.dumps(failures, indent=1))
     print(f"\nsaved results -> {out}")
 
 
