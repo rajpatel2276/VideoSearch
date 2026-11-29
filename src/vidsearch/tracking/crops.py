@@ -46,6 +46,19 @@ def select_crops(tracks: list[Track], per_track: int = 3, min_conf: float = 0.3,
     return refs
 
 
+def cap_per_class(refs: list[CropRef], n: int) -> list[CropRef]:
+    """Keep at most the `n` best-scoring crops of each class.
+
+    Without this, a crowd scene fills the index with person crops (which also score highest
+    because they are big) and the small objects we actually care about get drowned out.
+    """
+    by_cls: dict[str, list[CropRef]] = {}
+    for r in refs:
+        by_cls.setdefault(r.cls, []).append(r)
+    kept = [r for rs in by_cls.values() for r in sorted(rs, key=lambda r: -r.score)[:n]]
+    return sorted(kept, key=lambda r: (r.t, r.track_id))
+
+
 def extract_crops(video, refs: list[CropRef], pad: float = 0.1, max_side: int = 256):
     """Cut the referenced boxes out of the video. Returns RGB arrays (None if a frame failed).
 

@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-from vidsearch.tracking.crops import CropRef, extract_crops, select_crops
+from vidsearch.tracking.crops import CropRef, cap_per_class, extract_crops, select_crops
 from vidsearch.tracking.tracker import Track
 
 
@@ -21,6 +21,14 @@ def test_select_skips_low_confidence():
     t = Track(1, "person", times=[0.0], boxes=[[0, 0, 100, 100]], confs=[0.1])
     assert select_crops([t], min_conf=0.3) == []
 
+
+def test_cap_per_class_keeps_best_of_each_class():
+    people = [CropRef(i, "person", float(i), [0, 0, 1, 1], score=float(i)) for i in range(5)]
+    cases = [CropRef(10 + i, "suitcase", float(i), [0, 0, 1, 1], score=0.1) for i in range(2)]
+    kept = cap_per_class(people + cases, n=3)
+    assert sorted(r.track_id for r in kept if r.cls == "person") == [2, 3, 4]  # 3 highest scores
+    assert sum(r.cls == "suitcase" for r in kept) == 2                          # objects untouched
+    
 
 def test_extract_crops_cuts_the_right_region(tmp_path):
     path = str(tmp_path / "v.mp4")

@@ -17,10 +17,14 @@ class FrameIndex:
     def __len__(self) -> int:
         return self.index.ntotal
 
-    def add(self, emb: np.ndarray, video: str, timestamps) -> None:
+    def add(self, emb: np.ndarray, video: str, timestamps, extra: list[dict] | None = None) -> None:
         emb = np.ascontiguousarray(emb, dtype=np.float32)
         self.index.add(emb)
-        self.meta.extend({"video": video, "t": float(t)} for t in timestamps)
+        for i, t in enumerate(timestamps):
+            m = {"video": video, "t": float(t)}
+            if extra:
+                m.update(extra[i])          # e.g. {"track_id": 5, "cls": "suitcase"}
+            self.meta.append(m)
 
     def search(self, query: np.ndarray, k: int = 20) -> list[dict]:
         q = np.ascontiguousarray(query.reshape(1, -1), dtype=np.float32)
