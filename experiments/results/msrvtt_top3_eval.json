@@ -1,6 +1,7 @@
 {
   "index": "msrvtt",
   "pool": "top3",
+  "entities": null,
   "n_videos": 1000,
   "n_frames": 16048,
   "n_queries": 1000,
