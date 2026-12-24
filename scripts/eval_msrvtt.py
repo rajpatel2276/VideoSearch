@@ -122,6 +122,10 @@ def main():
     suffix = ("" if args.pool == "max" else f"_{args.pool}") + ("_fused" if args.entities else "")
     (out / f"{args.name}{suffix}_eval.json").write_text(json.dumps(res, indent=2))
     (out / f"{args.name}{suffix}_failures.json").write_text(json.dumps(failures, indent=1))
+        # every query's rank (keyed by the correct video; 1k-A has one query per video),
+    # so two runs can be compared query by query
+    (out / f"{args.name}{suffix}_ranks.json").write_text(
+        json.dumps({queries[i]["video"]: r for i, r in zip(keep, ranks)}))
     print(f"\nsaved results -> {out}")
 
 
