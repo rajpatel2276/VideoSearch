@@ -14,7 +14,7 @@ def video_info(path: str | Path) -> dict:
     n = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0
     cap.release()
     return {"fps": fps, "frames": int(n), "duration": (n / fps) if fps else 0.0}
-
+ 
 
 def _resize(frame: np.ndarray, max_side: int) -> np.ndarray:
     h, w = frame.shape[:2]
