@@ -1,0 +1,45 @@
+{
+  "n": 1000,
+  "gained": 19,
+  "lost": 34,
+  "groups": {
+    "names a non-person object": {
+      "n": 158,
+      "r1_frames": 0.45569620253164556,
+      "r1_fused": 0.4430379746835443
+    },
+    "mentions a person": {
+      "n": 667,
+      "r1_frames": 0.3193403298350825,
+      "r1_fused": 0.30434782608695654
+    },
+    "neither": {
+      "n": 267,
+      "r1_frames": 0.4756554307116105,
+      "r1_fused": 0.4606741573033708
+    },
+    "all queries": {
+      "n": 1000,
+      "r1_frames": 0.375,
+      "r1_fused": 0.36
+    }
+  },
+  "lost_classes": {
+    "person": 27,
+    "couch": 1,
+    "clock": 1,
+    "chair": 1,
+    "dog": 1,
+    "tv": 2,
+    "bottle": 1
+  },
+  "gained_classes": {
+    "truck": 1,
+    "person": 12,
+    "boat": 1,
+    "tv": 2,
+    "bus": 1,
+    "horse": 1,
+    "motorcycle": 1
+  }
+}
