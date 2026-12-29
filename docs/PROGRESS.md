@@ -192,6 +192,28 @@ Own-footage retrieval (11 positive queries, 8 videos; frozen v1 query set):
   to 0.048, which narrows any fixed "no match" threshold.
 - Caveats: tiny set; the entity stage was designed after seeing the suitcase failure, so
   gains target known weak spots. Needs confirmation on MSR-VTT.
+
+## 5d. Stage 4b: Do crops help on MSR-VTT? (no)
+
+Per-query diagnosis (`scripts/analyze_fusion.py`) and learned fusion with 5-fold cross-validation
+(`scripts/learn_fusion.py`), 1,000 queries, paired bootstrap 95% intervals on R@1 change.
+
+| Method | R@1 | Change vs frames-only [95% CI] |
+|---|---|---|
+| frames only (top-3 mean) | 37.5% | baseline |
+| crops only | 23.0% (median rank 12) | -14.5 [-17.2, -11.6] |
+| hand-made max rule | 36.0% | -1.5 [-2.9, -0.1] |
+| learned, frame features only (control) | 38.2% | +0.7 [-0.7, +2.2] |
+| learned, + object / person / all crop features | 38.3 / 38.2 / 38.0% | +0.8 / +0.7 / +0.5, all intervals include 0 |
+
+- The max rule gained 19 queries and lost 34 (R@1 ranking); the right video moved down in
+  428 queries and up in 114 across all ranks.
+- The learned model put about 80% of its weight on frame features.
+- Conclusion: crops give no measurable benefit on MSR-VTT; if any gain exists it is below
+  about +2.3 pts R@1. The own-clips gain (R@1 0.64 -> 0.91, 11 queries) is exploratory.
+- Untested explanations: low resolution of MSR-VTT crops; captions that describe activity.
+- Limits: cross-validation splits the test set (not fresh data); linear model cannot capture
+  interactions; hyper-parameters fixed in advance, not tuned.
   
 ## 6. Roadmap
 
