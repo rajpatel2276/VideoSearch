@@ -1,0 +1,99 @@
+{
+  "folds": 5,
+  "fit": {
+    "l2": 0.001,
+    "lr": 0.05,
+    "steps": 400
+  },
+  "results": {
+    "frames only (top-3 mean)": {
+      "recall@1": 0.375,
+      "recall@5": 0.609,
+      "recall@10": 0.695,
+      "median_rank": 3.0,
+      "mrr": 0.4852732615185029
+    },
+    "crops only (best crop)": {
+      "recall@1": 0.23,
+      "recall@5": 0.394,
+      "recall@10": 0.485,
+      "median_rank": 12.0,
+      "mrr": 0.31397164220601026,
+      "r1_change": -0.145,
+      "ci": [
+        -0.172,
+        -0.116
+      ]
+    },
+    "hand-made rule: max(frames, crop)": {
+      "recall@1": 0.36,
+      "recall@5": 0.58,
+      "recall@10": 0.67,
+      "median_rank": 3.0,
+      "mrr": 0.4628900837677317,
+      "r1_change": -0.015,
+      "ci": [
+        -0.029,
+        -0.001
+      ]
+    },
+    "learned: frame features only": {
+      "recall@1": 0.382,
+      "recall@5": 0.614,
+      "recall@10": 0.703,
+      "median_rank": 3.0,
+      "mrr": 0.49061508892484995,
+      "r1_change": 0.007,
+      "ci": [
+        -0.007,
+        0.022
+      ]
+    },
+    "learned: + object crops": {
+      "recall@1": 0.383,
+      "recall@5": 0.612,
+      "recall@10": 0.704,
+      "median_rank": 3.0,
+      "mrr": 0.49116930220875643,
+      "r1_change": 0.008,
+      "ci": [
+        -0.006,
+        0.023
+      ]
+    },
+    "learned: + person crops": {
+      "recall@1": 0.382,
+      "recall@5": 0.615,
+      "recall@10": 0.706,
+      "median_rank": 3.0,
+      "mrr": 0.491651452365981,
+      "r1_change": 0.007,
+      "ci": [
+        -0.007,
+        0.022
+      ]
+    },
+    "learned: + all crop features": {
+      "recall@1": 0.38,
+      "recall@5": 0.612,
+      "recall@10": 0.715,
+      "median_rank": 3.0,
+      "mrr": 0.4903829171596981,
+      "r1_change": 0.005,
+      "ci": [
+        -0.009,
+        0.02
+      ]
+    }
+  },
+  "weights": {
+    "f_max": 1.2748334407806396,
+    "f_mean": 0.7534303069114685,
+    "f_top3": 1.3614206314086914,
+    "c_obj": 0.08793199062347412,
+    "c_person": 0.19115066528320312,
+    "has_obj": 0.06436614692211151,
+    "has_person": -0.18751829862594604,
+    "log_n_crops": -0.27470213174819946
+  }
+}
